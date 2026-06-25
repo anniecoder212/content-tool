@@ -346,6 +346,7 @@ textarea:focus, input:focus, select:focus { border-color: var(--red) }
     <div class="section-sub">Run through this before you hit record so you're not starting over.</div>
     <ul class="checklist" id="checklist"></ul>
     <div class="divider"></div>
+    <button class="btn-outline" onclick="downloadDoc()" style="margin-bottom:10px">Download Script + Caption</button>
     <button class="btn" onclick="startOver()" style="background:var(--dark)">Start New Content</button>
   </div>
 
@@ -589,7 +590,8 @@ function renderCaption() {
       </div>
       <div class="output-card-body" id="caption-body">${state.caption}</div>
     </div>
-    <button class="btn" onclick="goTab(5)">Next: Recording Checklist</button>
+    <button class="btn" onclick="goTab(5)" style="margin-bottom:10px">Next: Recording Checklist</button>
+    <button class="btn-outline" onclick="downloadDoc()">Download Script + Caption as .txt</button>
   `;
 }
 
@@ -675,6 +677,46 @@ Write a completely different 30-60 second script. Follow the style rules exactly
     renderScript();
   } catch(e) { alert('Error: ' + e.message) }
   showLoad('load-3', false);
+}
+
+function downloadDoc() {
+  const date = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const doc = `THIRD SHIFT CONTENT BRIEF
+Generated: ${date}
+Topic: ${state.topic}
+Audience: ${state.audience}
+Goal: ${state.goal}
+Style: ${state.scriptStyle === 'founder' ? 'Founder Mode (Talking Head)' : 'Influencer Mode (Lifestyle)'}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CONTENT ANGLE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${state.selectedAngle}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+HOOK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${state.selectedHook}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FULL SCRIPT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${state.script}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+CAPTIONS + HASHTAGS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+${state.caption}
+`;
+
+  const blob = new Blob([doc], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const slug = state.topic.toLowerCase().replace(/\s+/g, '-').slice(0, 30);
+  a.download = `thirdshift-content-${slug}-${Date.now()}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 function startOver() {
