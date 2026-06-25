@@ -591,7 +591,7 @@ function renderCaption() {
       <div class="output-card-body" id="caption-body">${state.caption}</div>
     </div>
     <button class="btn" onclick="goTab(5)" style="margin-bottom:10px">Next: Recording Checklist</button>
-    <button class="btn-outline" onclick="downloadDoc()">Download Script + Caption as .txt</button>
+    <button class="btn-outline" onclick="downloadDoc()">Download as PDF</button>
   `;
 }
 
@@ -681,42 +681,72 @@ Write a completely different 30-60 second script. Follow the style rules exactly
 
 function downloadDoc() {
   const date = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
-  const doc = `THIRD SHIFT CONTENT BRIEF
-Generated: ${date}
-Topic: ${state.topic}
-Audience: ${state.audience}
-Goal: ${state.goal}
-Style: ${state.scriptStyle === 'founder' ? 'Founder Mode (Talking Head)' : 'Influencer Mode (Lifestyle)'}
+  const slug = state.topic.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30);
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-CONTENT ANGLE
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-${state.selectedAngle}
+  const html = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  body { font-family: Inter, sans-serif; color: #1A1A1A; padding: 48px; max-width: 780px; margin: 0 auto }
+  .header { border-bottom: 3px solid #C8201A; padding-bottom: 20px; margin-bottom: 32px }
+  .brand { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; color: #C8201A; font-weight: 700; margin-bottom: 8px }
+  h1 { font-size: 26px; font-weight: 900; margin-bottom: 6px }
+  .meta { font-size: 13px; color: #777; margin-top: 4px }
+  .meta span { margin-right: 20px }
+  .section { margin-bottom: 32px }
+  .section-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #C8201A; font-weight: 700; margin-bottom: 10px }
+  .section-content { font-size: 14px; line-height: 1.75; color: #333; background: #FAF8F6; border-left: 3px solid #C8201A; padding: 16px 20px; border-radius: 0 8px 8px 0; white-space: pre-wrap }
+  .hook-box { background: #1A1A1A; color: #fff; padding: 16px 20px; border-radius: 8px; font-size: 15px; font-weight: 600; line-height: 1.5; margin-bottom: 8px }
+  .badge { display: inline-block; background: #C8201A; color: #fff; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; letter-spacing: 0.5px; margin-bottom: 8px }
+  .footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid #E5DFDD; font-size: 11px; color: #aaa; text-align: center }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="brand">Third Shift</div>
+  <h1>Content Brief</h1>
+  <div class="meta">
+    <span>Generated: ${date}</span>
+    <span>Topic: ${state.topic}</span>
+    <span class="badge">${state.scriptStyle === 'founder' ? 'Founder Mode' : 'Influencer Mode'}</span>
+  </div>
+</div>
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-HOOK
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-${state.selectedHook}
+<div class="section">
+  <div class="section-label">Content Angle</div>
+  <div class="section-content">${state.selectedAngle}</div>
+</div>
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-FULL SCRIPT
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-${state.script}
+<div class="section">
+  <div class="section-label">Opening Hook</div>
+  <div class="hook-box">${state.selectedHook}</div>
+</div>
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-CAPTIONS + HASHTAGS
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-${state.caption}
-`;
+<div class="section">
+  <div class="section-label">Full Script</div>
+  <div class="section-content">${state.script.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+</div>
 
-  const blob = new Blob([doc], { type: 'text/plain' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  const slug = state.topic.toLowerCase().replace(/\s+/g, '-').slice(0, 30);
-  a.download = `thirdshift-content-${slug}-${Date.now()}.txt`;
-  a.click();
-  URL.revokeObjectURL(url);
+<div class="section">
+  <div class="section-label">Captions + Hashtags</div>
+  <div class="section-content">${state.caption.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+</div>
+
+<div class="footer">Third Shift Content Studio — shopthirdshift.com</div>
+</body>
+</html>`;
+
+  const printWindow = window.open('', '_blank');
+  printWindow.document.write(html);
+  printWindow.document.close();
+  printWindow.onload = () => {
+    printWindow.focus();
+    printWindow.print();
+    printWindow.close();
+  };
 }
 
 function startOver() {
