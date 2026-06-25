@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Content Studio | Third Shift</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0 }
+:root {
+  --red: #C8201A;
+  --red-dark: #9E1813;
+  --red-light: #F9EEED;
+  --white: #FFFFFF;
+  --off: #FAF8F6;
+  --dark: #1A1A1A;
+  --gray: #777;
+  --border: #E5DFDD;
+  --green: #2D9E5F;
+}
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+  background: var(--off);
+  color: var(--dark);
+  min-height: 100vh;
+}
+.header {
+  background: var(--red);
+  color: var(--white);
+  padding: 20px 20px 0;
+  text-align: center;
+}
+.logo { font-size: 11px; letter-spacing: 3px; text-transform: uppercase; opacity: 0.75; margin-bottom: 6px; font-weight: 600 }
+.header h1 { font-size: 22px; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.3px }
+.header p { font-size: 13px; opacity: 0.8; margin-bottom: 18px }
+.tabs {
+  display: flex;
+  overflow-x: auto;
+  gap: 2px;
+  padding: 0 4px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none }
+.tab {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.6);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+  transition: all 0.15s;
+  background: none;
+  border-top: none;
+  border-left: none;
+  border-right: none;
+  letter-spacing: 0.2px;
+}
+.tab.active { color: var(--white); border-bottom-color: var(--white) }
+.tab.done { color: rgba(255,255,255,0.85) }
+.tab:disabled { cursor: default; opacity: 0.4 }
+
+.main { max-width: 540px; margin: 0 auto; padding: 24px 16px 60px }
+.panel { display: none }
+.panel.active { display: block }
+
+.label {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--gray);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.section-title {
+  font-size: 20px;
+  font-weight: 800;
+  margin-bottom: 6px;
+  letter-spacing: -0.3px;
+}
+.section-sub {
+  font-size: 13px;
+  color: var(--gray);
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+textarea, input[type=text], select {
+  width: 100%;
+  padding: 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  background: var(--white);
+  color: var(--dark);
+  outline: none;
+  transition: border 0.15s;
+  resize: vertical;
+}
+textarea:focus, input:focus, select:focus { border-color: var(--red) }
+.field { margin-bottom: 14px }
+.field-label { font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--dark) }
+
+.btn {
+  width: 100%;
+  padding: 16px;
+  background: var(--red);
+  color: var(--white);
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  letter-spacing: 0.3px;
+  transition: background 0.15s;
+  text-transform: uppercase;
+}
+.btn:hover { background: var(--red-dark) }
+.btn:disabled { opacity: 0.5; cursor: not-allowed }
+.btn-outline {
+  width: 100%;
+  padding: 14px;
+  background: transparent;
+  color: var(--dark);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: all 0.15s;
+}
+.btn-outline:hover { border-color: var(--dark) }
+
+.loading {
+  text-align: center;
+  padding: 32px 20px;
+  display: none;
+}
+.spinner {
+  width: 28px; height: 28px;
+  border: 2px solid var(--border);
+  border-top-color: var(--red);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin: 0 auto 12px;
+}
+@keyframes spin { to { transform: rotate(360deg) } }
+.loading p { font-size: 14px; color: var(--gray) }
+
+.output { display: none; margin-top: 20px }
+.output-card {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.output-card-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.output-card-title { font-size: 13px; font-weight: 700; color: var(--dark) }
+.copy-btn {
+  font-size: 12px;
+  color: var(--red);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: background 0.1s;
+}
+.copy-btn:hover { background: var(--red-light) }
+.output-card-body {
+  padding: 16px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: #333;
+  white-space: pre-wrap;
+}
+.selectable-card {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.selectable-card:hover { border-color: var(--red); background: var(--red-light) }
+.selectable-card.selected { border-color: var(--red); background: var(--red-light); font-weight: 600 }
+.selectable-label { font-size: 11px; color: var(--red); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px }
+
+.checklist { list-style: none; display: flex; flex-direction: column; gap: 10px }
+.checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+.checklist li.checked { opacity: 0.5; text-decoration: line-through }
+.check-box {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border);
+  border-radius: 5px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  transition: all 0.15s;
+}
+.checklist li.checked .check-box {
+  background: var(--green);
+  border-color: var(--green);
+  color: white;
+}
+.tag { display: inline-block; background: var(--red-light); color: var(--red); font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 20px; margin: 3px }
+.success-msg { color: var(--green); font-size: 12px; font-weight: 600; margin-top: 6px; display: none }
+.divider { height: 1px; background: var(--border); margin: 20px 0 }
+.style-card {
+  flex: 1;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: var(--white);
+}
+.style-card:hover { border-color: var(--red) }
+.style-card.active { border-color: var(--red); background: var(--red-light) }
+.style-title { font-size: 13px; font-weight: 800; margin-bottom: 5px; color: var(--dark) }
+.style-desc { font-size: 12px; color: var(--gray); line-height: 1.45 }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">Third Shift</div>
+  <h1>Content Studio</h1>
+  <p>From blank page to ready-to-record in minutes</p>
+  <div class="tabs">
+    <button class="tab active" id="tab-1" onclick="goTab(1)">1. Ideation</button>
+    <button class="tab" id="tab-2" onclick="goTab(2)" disabled>2. Hook</button>
+    <button class="tab" id="tab-3" onclick="goTab(3)" disabled>3. Script</button>
+    <button class="tab" id="tab-4" onclick="goTab(4)" disabled>4. Caption</button>
+    <button class="tab" id="tab-5" onclick="goTab(5)" disabled>5. Record</button>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- PANEL 1: IDEATION -->
+  <div class="panel active" id="panel-1">
+    <div class="label">Step 1</div>
+    <div class="section-title">What do you want to post about?</div>
+    <div class="section-sub">Tell us the product, topic, or feeling you want to capture. We'll generate 5 content angles.</div>
+    <div class="field">
+      <div class="field-label">Product or topic</div>
+      <input type="text" id="topic" placeholder="e.g. Shampoo Cap, busy mornings, skipping wash day...">
+    </div>
+    <div class="field">
+      <div class="field-label">Who are you talking to?</div>
+      <select id="audience">
+        <option value="busy working women">Busy working women</option>
+        <option value="moms juggling work and family">Moms juggling work and family</option>
+        <option value="women who hate long routines">Women who hate long routines</option>
+        <option value="women interested in functional wellness">Women into functional wellness</option>
+      </select>
+    </div>
+    <div class="field">
+      <div class="field-label">Content goal</div>
+      <select id="goal">
+        <option value="drive product awareness">Product awareness</option>
+        <option value="drive sales and conversions">Drive sales</option>
+        <option value="build brand trust and community">Build trust / community</option>
+        <option value="educate about the problem Third Shift solves">Educate on the problem</option>
+      </select>
+    </div>
+    <button class="btn" onclick="generateIdeas()">Generate Ideas</button>
+    <div class="loading" id="load-1"><div class="spinner"></div><p>Generating content angles...</p></div>
+    <div class="output" id="out-1"></div>
+  </div>
+
+  <!-- PANEL 2: HOOK -->
+  <div class="panel" id="panel-2">
+    <div class="label">Step 2</div>
+    <div class="section-title">Pick your angle, get your hook.</div>
+    <div class="section-sub">Select the content angle you want to run with. We'll write 3 scroll-stopping opening hooks.</div>
+    <div id="angle-list"></div>
+    <div class="loading" id="load-2"><div class="spinner"></div><p>Writing hooks...</p></div>
+    <div class="output" id="out-2"></div>
+  </div>
+
+  <!-- PANEL 3: SCRIPT -->
+  <div class="panel" id="panel-3">
+    <div class="label">Step 3</div>
+    <div class="section-title">Your Reel script, ready to shoot.</div>
+    <div class="section-sub">Pick your hook, choose your style, and we'll write a full script.</div>
+    <div class="field" style="margin-bottom:16px">
+      <div class="field-label">Script style</div>
+      <div style="display:flex;gap:10px;margin-top:4px">
+        <div class="style-card active" id="style-founder" onclick="setStyle('founder', this)">
+          <div class="style-title">Founder Mode</div>
+          <div class="style-desc">Direct to camera. Raw, personal, authoritative. You're talking to a friend who needs to hear this.</div>
+        </div>
+        <div class="style-card" id="style-influencer" onclick="setStyle('influencer', this)">
+          <div class="style-title">Influencer Mode</div>
+          <div class="style-desc">Lifestyle, showcase-style. Voiceover + B-roll heavy. More produced feel.</div>
+        </div>
+      </div>
+    </div>
+    <div id="hook-list"></div>
+    <div class="loading" id="load-3"><div class="spinner"></div><p>Writing your script...</p></div>
+    <div class="output" id="out-3"></div>
+  </div>
+
+  <!-- PANEL 4: CAPTION -->
+  <div class="panel" id="panel-4">
+    <div class="label">Step 4</div>
+    <div class="section-title">Caption + hashtags, done.</div>
+    <div class="section-sub">Copy-paste ready for Instagram and TikTok.</div>
+    <div class="loading" id="load-4"><div class="spinner"></div><p>Writing your caption...</p></div>
+    <div class="output" id="out-4"></div>
+  </div>
+
+  <!-- PANEL 5: RECORD -->
+  <div class="panel" id="panel-5">
+    <div class="label">Step 5</div>
+    <div class="section-title">Ready to record.</div>
+    <div class="section-sub">Run through this before you hit record so you're not starting over.</div>
+    <ul class="checklist" id="checklist"></ul>
+    <div class="divider"></div>
+    <button class="btn" onclick="startOver()" style="background:var(--dark)">Start New Content</button>
+  </div>
+
+</div>
+
+<script>
+const CHECKLIST_ITEMS = [
+  "Script is printed or on a second screen — not the one you're filming on",
+  "Phone is charged above 50%",
+  "Background is clean and on-brand (red, white, or neutral)",
+  "Lighting is good — face a window or use ring light",
+  "Product is clean and label-facing camera",
+  "Phone is on Do Not Disturb",
+  "Vertical orientation (9:16) — not landscape",
+  "Film 3 takes minimum — you'll always want options",
+  "Check audio — no background noise, AC off",
+  "B-roll shots planned: close-up of product, hands using it, reaction shot"
+];
+
+let state = {
+  topic: '', audience: '', goal: '',
+  selectedAngle: '', selectedHook: '',
+  scriptStyle: 'founder',
+  ideas: [], hooks: [], script: '', caption: ''
+};
+
+function setStyle(style, el) {
+  state.scriptStyle = style;
+  document.querySelectorAll('.style-card').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+async function callClaude(prompt) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-6',
+      max_tokens: 1500,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  });
+  const data = await res.json();
+  return data.content?.map(c => c.text || '').join('') || '';
+}
+
+async function generateIdeas() {
+  const topic = document.getElementById('topic').value.trim();
+  if (!topic) { alert('Enter a topic first'); return; }
+  state.topic = topic;
+  state.audience = document.getElementById('audience').value;
+  state.goal = document.getElementById('goal').value;
+  showLoad('load-1', true);
+  document.querySelector('#panel-1 .btn').disabled = true;
+  try {
+    const res = await callClaude(`You are a social media strategist for Third Shift, a time-saving personal care brand for busy women. Their brand voice is direct, honest, and empowering — not fluffy.
+
+Generate exactly 5 short content angles for an Instagram Reel or TikTok about: "${topic}"
+Target audience: ${state.audience}
+Goal: ${state.goal}
+
+Each angle should be a different creative approach (e.g. relatable humor, education, hot take, before/after, day-in-the-life).
+
+IMPORTANT: If the topic involves magnesium, body butter, sleep, or recovery — one of the 5 angles MUST be an education angle about magnesium deficiency (75% of people are deficient, symptoms like poor sleep/cramps/fatigue, why transdermal absorption beats pills). Make it feel like a revelation, not a science class.
+
+Format: Return ONLY a JSON array of 5 strings, each being a short angle title + one sentence description. Like:
+["The Hot Take: Most women are wasting 20 minutes a day on their hair routine and don't even know it.", "..."]
+
+No markdown, no preamble, just the JSON array.`);
+    try {
+      state.ideas = JSON.parse(res.replace(/```json|```/g, '').trim());
+    } catch {
+      state.ideas = res.split('\n').filter(l => l.trim()).slice(0, 5);
+    }
+    renderIdeas();
+    enableTab(2);
+    goTab(2);
+  } catch(e) { alert('Error: ' + e.message) }
+  showLoad('load-1', false);
+  document.querySelector('#panel-1 .btn').disabled = false;
+}
+
+function renderIdeas() {
+  const out = document.getElementById('out-1');
+  out.style.display = 'block';
+  out.innerHTML = '<div class="label" style="margin-bottom:12px">5 Content Angles</div>' +
+    state.ideas.map((idea, i) => `<div class="selectable-card" onclick="selectAngle(${i}, this)"><div class="selectable-label">Angle ${i+1}</div>${idea}</div>`).join('');
+  const angleList = document.getElementById('angle-list');
+  angleList.innerHTML = state.ideas.map((idea, i) => `<div class="selectable-card" onclick="selectAngle(${i}, this)"><div class="selectable-label">Angle ${i+1}</div>${idea}</div>`).join('');
+}
+
+async function selectAngle(i, el) {
+  document.querySelectorAll('#angle-list .selectable-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selectedAngle = state.ideas[i];
+  showLoad('load-2', true);
+  document.getElementById('out-2').style.display = 'none';
+  try {
+    const res = await callClaude(`You are writing hooks for a Third Shift Instagram Reel/TikTok.
+
+Content angle: "${state.selectedAngle}"
+Topic: "${state.topic}"
+Audience: ${state.audience}
+
+Write exactly 3 aggressive, bold, scroll-stopping opening hooks for this video. 
+
+Rules:
+- Start with a provocative statement, accusation, or uncomfortable truth — never a question
+- Make the viewer feel called out or slightly defensive in the first 5 words
+- Use short, punchy sentences. No filler words. No "hey guys"
+- Examples of the energy: "You've been doing this wrong your whole life." / "Nobody told you this because they want you to keep buying." / "Your morning routine is the reason you're always late."
+- Each hook should be a completely different angle of attack
+
+Format: Return ONLY a JSON array of 3 strings. No markdown, no preamble.`);
+    try {
+      state.hooks = JSON.parse(res.replace(/```json|```/g, '').trim());
+    } catch {
+      state.hooks = res.split('\n').filter(l => l.trim()).slice(0, 3);
+    }
+    renderHooks();
+    enableTab(3);
+  } catch(e) { alert('Error: ' + e.message) }
+  showLoad('load-2', false);
+}
+
+function renderHooks() {
+  const out = document.getElementById('out-2');
+  out.style.display = 'block';
+  out.innerHTML = '<div class="label" style="margin-bottom:12px">3 Opening Hooks — tap to select</div>' +
+    state.hooks.map((hook, i) => `<div class="selectable-card" onclick="selectHook(${i}, this)"><div class="selectable-label">Hook ${i+1}</div>${hook}</div>`).join('') +
+    '<button class="btn-outline" style="margin-top:4px" onclick="regenHooks()">Regenerate Hooks</button>';
+  const hookList = document.getElementById('hook-list');
+  hookList.innerHTML = state.hooks.map((hook, i) => `<div class="selectable-card" onclick="selectHook(${i}, this)"><div class="selectable-label">Hook ${i+1}</div>${hook}</div>`).join('') +
+    '<button class="btn-outline" style="margin-top:4px" onclick="regenHooks()">Regenerate Hooks</button>';
+}
+
+async function selectHook(i, el) {
+  document.querySelectorAll('#hook-list .selectable-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selectedHook = state.hooks[i];
+  showLoad('load-3', true);
+  document.getElementById('out-3').style.display = 'none';
+  try {
+    const magnesiumFacts = `KEY MAGNESIUM EDUCATION (weave in naturally if product is Magnesium Body Butter):
+- 75% of Americans are magnesium deficient — most don't know it
+- Magnesium deficiency causes: poor sleep, muscle cramps, anxiety, fatigue, restless legs
+- Most magnesium supplements are poorly absorbed by the gut — transdermal (through skin) absorption is faster and more effective
+- The body absorbs magnesium directly through the skin — that's why Third Shift delivers it via body butter, not a pill
+- Magnesium activates 300+ enzymatic reactions in the body
+- It's the recovery mineral — athletes, busy women, and sleep-deprived people need it most
+DO NOT list all these facts — pick 1-2 that feel natural for the script angle.`;
+
+    const founderInstructions = `FOUNDER MODE — talking head, direct to camera, no voiceover.
+Style rules:
+- Written as spoken word — short punchy sentences, natural pauses marked with "..."
+- The founder is speaking FROM EXPERIENCE, not selling. Personal, raw, magnetic.
+- No scene directions except [HOLD PRODUCT UP] or [LOOK DIRECTLY INTO CAMERA]
+- Feels like a confession or a truth bomb, not an ad
+- End with something memorable, not just "link in bio"
+- If the topic involves the Magnesium Body Butter, naturally educate the viewer on WHY magnesium matters — 1-2 facts woven into the story, never lecturing
+- Example energy: "I built this company because I was that woman. Running on 4 hours of sleep, skipping wash day, pretending it was fine. It wasn't fine. So I fixed it."
+${state.topic && (state.topic.toLowerCase().includes('magnesium') || state.topic.toLowerCase().includes('body butter') || state.topic.toLowerCase().includes('sleep') || state.topic.toLowerCase().includes('recovery')) ? magnesiumFacts : ''}`;
+
+    const influencerInstructions = `INFLUENCER MODE — lifestyle showcase, B-roll heavy.
+Style rules:
+- Mix of spoken lines + [B-ROLL] directions throughout
+- More visual storytelling — what does the viewer SEE vs HEAR
+- Hook spoken on camera, then cut to product in action
+- Voice is aspirational but still relatable
+- CTA is direct — swipe up, link in bio, comment below
+- If topic involves Magnesium Body Butter: slip in one surprising magnesium fact as a "did you know" moment — not a lecture, just one line that makes people stop scrolling
+${state.topic && (state.topic.toLowerCase().includes('magnesium') || state.topic.toLowerCase().includes('body butter') || state.topic.toLowerCase().includes('sleep') || state.topic.toLowerCase().includes('recovery')) ? magnesiumFacts : ''}`;
+
+    const styleGuide = state.scriptStyle === 'founder' ? founderInstructions : influencerInstructions;
+
+    const res = await callClaude(`You are writing a ${state.scriptStyle === 'founder' ? 'FOUNDER talking-head' : 'INFLUENCER lifestyle'} Instagram Reel / TikTok script for Third Shift, a time-saving personal care brand for busy women.
+
+${styleGuide}
+
+Hook: "${state.selectedHook}"
+Angle: "${state.selectedAngle}"
+Topic: "${state.topic}"
+Audience: ${state.audience}
+Goal: ${state.goal}
+
+Write a complete 30-60 second script. Include hook, body (3-4 beats), product moment, CTA. Follow the style rules above exactly.`);
+    state.script = res;
+    renderScript();
+    enableTab(4);
+    generateCaption();
+  } catch(e) { alert('Error: ' + e.message) }
+  showLoad('load-3', false);
+}
+
+function renderScript() {
+  const out = document.getElementById('out-3');
+  out.style.display = 'block';
+  out.innerHTML = `
+    <div class="output-card">
+      <div class="output-card-header">
+        <div class="output-card-title">Your Reel Script</div>
+        <button class="copy-btn" onclick="copyText('script-body', this)">Copy</button>
+      </div>
+      <div class="output-card-body" id="script-body">${state.script}</div>
+    </div>
+    <button class="btn-outline" style="margin-bottom:10px" onclick="regenScript()">Regenerate Script</button>
+    <button class="btn" onclick="goTab(4)">Next: Caption & Hashtags</button>
+  `;
+}
+
+async function generateCaption() {
+  showLoad('load-4', true);
+  try {
+    const res = await callClaude(`Write an Instagram caption and TikTok caption for Third Shift based on this content:
+
+Topic: "${state.topic}"
+Angle: "${state.selectedAngle}"
+Hook used: "${state.selectedHook}"
+
+Instagram caption: MAX 2 sentences. Punchy, bold, no fluff. End with a single CTA like "Link in bio." or "Comment YES if this is you."
+TikTok caption: 1 sentence max. Casual and direct.
+Hashtags: 12 relevant hashtags mixing niche (#thirdshift #magnesiumdeficiency) and broad (#selfcare #busywomen #haircare #womenshealth).
+
+Format clearly with labels: INSTAGRAM CAPTION, TIKTOK CAPTION, HASHTAGS`);
+    state.caption = res;
+    renderCaption();
+    enableTab(5);
+    renderChecklist();
+  } catch(e) { console.error(e) }
+  showLoad('load-4', false);
+}
+
+function renderCaption() {
+  const out = document.getElementById('out-4');
+  out.style.display = 'block';
+  out.innerHTML = `
+    <div class="output-card">
+      <div class="output-card-header">
+        <div class="output-card-title">Instagram + TikTok Captions</div>
+        <button class="copy-btn" onclick="copyText('caption-body', this)">Copy All</button>
+      </div>
+      <div class="output-card-body" id="caption-body">${state.caption}</div>
+    </div>
+    <button class="btn" onclick="goTab(5)">Next: Recording Checklist</button>
+  `;
+}
+
+function renderChecklist() {
+  const list = document.getElementById('checklist');
+  list.innerHTML = CHECKLIST_ITEMS.map((item, i) => `
+    <li onclick="toggleCheck(this)">
+      <div class="check-box"></div>
+      <span>${item}</span>
+    </li>
+  `).join('');
+}
+
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  el.querySelector('.check-box').textContent = el.classList.contains('checked') ? '✓' : '';
+}
+
+function copyText(id, btn) {
+  const text = document.getElementById(id).textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Copied!';
+    setTimeout(() => btn.textContent = 'Copy', 2000);
+  });
+}
+
+function showLoad(id, show) {
+  document.getElementById(id).style.display = show ? 'block' : 'none';
+}
+
+function enableTab(n) {
+  const tab = document.getElementById('tab-' + n);
+  tab.disabled = false;
+  tab.classList.add('done');
+}
+
+function goTab(n) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + n).classList.add('active');
+  document.getElementById('tab-' + n).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+async function regenHooks() {
+  showLoad('load-2', true);
+  document.getElementById('out-2').style.display = 'none';
+  try {
+    const res = await callClaude(`You are writing hooks for a Third Shift Instagram Reel/TikTok.
+
+Content angle: "${state.selectedAngle}"
+Topic: "${state.topic}"
+Audience: ${state.audience}
+
+Write exactly 3 DIFFERENT aggressive, bold, scroll-stopping opening hooks. Make them completely different from anything generic. Start with a provocative statement or uncomfortable truth. Short punchy sentences. No filler.
+
+Format: Return ONLY a JSON array of 3 strings. No markdown, no preamble.`);
+    try { state.hooks = JSON.parse(res.replace(/\`\`\`json|\`\`\`/g, '').trim()); }
+    catch { state.hooks = res.split('\n').filter(l => l.trim()).slice(0, 3); }
+    renderHooks();
+  } catch(e) { alert('Error: ' + e.message) }
+  showLoad('load-2', false);
+}
+
+async function regenScript() {
+  showLoad('load-3', true);
+  document.getElementById('out-3').style.display = 'none';
+  try {
+    const founderInstr = `FOUNDER MODE — talking head, direct to camera. Short punchy sentences, natural pauses with "...". Personal, raw, magnetic. Feels like a confession or truth bomb. No voiceover, no heavy scene directions.`;
+    const influencerInstr = `INFLUENCER MODE — lifestyle showcase. Mix of spoken lines + [B-ROLL] directions. Visual storytelling. Voice aspirational but relatable.`;
+    const styleInstr = state.scriptStyle === 'founder' ? founderInstr : influencerInstr;
+    const res = await callClaude(`You are writing a DIFFERENT ${state.scriptStyle} style Instagram Reel script for Third Shift.
+
+${styleInstr}
+
+Hook: "${state.selectedHook}"
+Angle: "${state.selectedAngle}"  
+Topic: "${state.topic}"
+Audience: ${state.audience}
+
+Write a completely different 30-60 second script. Follow the style rules exactly.`);
+    state.script = res;
+    renderScript();
+  } catch(e) { alert('Error: ' + e.message) }
+  showLoad('load-3', false);
+}
+
+function startOver() {
+  state = { topic:'', audience:'', goal:'', selectedAngle:'', selectedHook:'', scriptStyle:'founder', ideas:[], hooks:[], script:'', caption:'' };
+  document.querySelectorAll('.style-card').forEach(c => c.classList.remove('active'));
+  document.getElementById('style-founder').classList.add('active');
+  ['out-1','out-2','out-3','out-4'].forEach(id => { document.getElementById(id).style.display = 'none'; document.getElementById(id).innerHTML = '' });
+  ['angle-list','hook-list'].forEach(id => document.getElementById(id).innerHTML = '');
+  [2,3,4,5].forEach(n => { document.getElementById('tab-'+n).disabled = true; document.getElementById('tab-'+n).classList.remove('done') });
+  document.getElementById('topic').value = '';
+  goTab(1);
+}
+</script>
+</body>
+</html>
